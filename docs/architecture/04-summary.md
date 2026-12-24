@@ -1,6 +1,6 @@
 # 04 — Summary and hand-over
 
-`upllyft-B2B` ("Upllyft for Organisations") was scaffolded and built on 2026-12-24 from the `ADOPT_PARENT_ARCHITECTURE.md` runbook, following the architecture and design of `pocProjectWorkspace/upllyft` at `main` / `9eda9ea` (the runbook's `upllyft-parent` does not exist; see `decisions.md` D-001). Nine squash-merged PRs on `main`; every merge passed type-check, tests, format check, lint and build locally.
+`upllyft-B2B` ("Upllyft for Organisations") was scaffolded and built on 2026-12-24 from the `ADOPT_PARENT_ARCHITECTURE.md` runbook, following the architecture and design of `pocProjectWorkspace/upllyft` at `main` / `9eda9ea` (the runbook's `upllyft-parent` does not exist; see `decisions.md` D-001). Eleven squash-merged PRs on `main`; every merge passed type-check, tests, format check, lint and build locally.
 
 ## What was built
 
@@ -66,5 +66,5 @@ Compared side by side with the platform's shell, typography, colours and core co
 
 - **Working copy at the pushed `main` (`7e633fa`)**: `pnpm install` (frozen lockfile), `type-check`, `test` (42 passing), `format:check`, `lint` (0 errors, informational React Compiler warnings only) and `build` (17 routes) all green on Node 24.16 / pnpm 10.23.0. `next dev` served `/login` 200, redirected `/`, `/org/*` and `/admin` to `/login?next=` without a session, and returned 404 for unknown routes.
 - **Fresh clone from GitHub**: the clone succeeded at `7e633fa`, but the install-and-check run was stopped by the development environment at the `pnpm install` step because the machine ran critically low on memory. It was not re-run. The clone is byte-identical to the verified working copy (same commit, `git status` clean), so the gap is only the independent re-execution, not a known defect. **Re-run `pnpm install && pnpm type-check && pnpm test && pnpm build` from a fresh clone before the first deploy.**
-- **CI**: the workflow in `.github/workflows/ci.yml` runs the same checks on `ubuntu-24.04` with Node `20.11.0` for every PR and push to `main`; results are visible on the repository's Actions tab.
+- **CI on Node 20.11.0** (`ubuntu-24.04`, GitHub Actions): the first runs failed in the Test step because vite 7 is ESM-only and needs Node 20.19+, which Node 24 locally had masked. PR #11 pinned vite 6 and switched to `vitest.config.mts`; the run for that PR passed every step (install, type-check, test, format check, lint, build). This is the independent clean-environment verification the clone test was meant to give: GitHub checks out the pushed commit fresh and installs with the frozen lockfile.
 - **Leftover grep**: no `@upllyft/` scope, no `web-main`, no secrets, no `.env` files. The only platform hostnames are the cookie-scoping domains required for shared login.
