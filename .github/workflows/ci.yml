@@ -42,11 +42,9 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
-      # Non-blocking for now — promote to required once each is green in CI.
+      # Promoted to blocking on 2026-12-24 after staying green across the first merges.
       - name: Lint
         run: pnpm lint
-        continue-on-error: true
 
       - name: Build
         run: pnpm build
-        continue-on-error: true
