@@ -120,6 +120,18 @@ Dates are absolute. "Parent" means the source repository described in D-001.
 
 **Why.** The backend map (A, synthesis section) notes real friction in the parent API: 85 eager modules, hard-required Stripe/Google keys at boot, unguarded crons. A thin sibling service was weighed. It would still need a copy of the 6,075-line schema to generate a client, and two services writing the same tables with two migration histories is the fork the tenancy design forbids. The friction belongs in the parent's own backlog; this repo stays frontend-only (D-002).
 
+## D-018 — Build-step adjustments during Phase 4 (2026-12-24)
+
+**Decision.** Steps S7+S8 (facilities, staff) and S9+S10 (children, settings, admin) were each delivered as one branch, because they share the `DataTable`, `FilterBar`, `ConfirmDialog` and roster components; splitting them would have meant merging half-wired components. Tests (S11) were written alongside each step rather than at the end, so S11 only added the edge-gate and JWT-expiry tests. Roster **placement** (move a child between rooms / change keyworker) has its hook and API function but no UI yet; it is listed as a follow-up in `04-summary.md`.
+
+**Why.** Runbook Phase 4: "If a step turns out bigger than planned, split it, note the change in `decisions.md`, and keep going." Here the opposite held: the natural unit was larger than the planned step.
+
+## D-019 — Site creation is limited to nurseries and schools (2026-12-24)
+
+**Decision.** The "Add site" dialog offers CLINIC but disables it with an explanation; only NURSERY and SCHOOL can be created from this app.
+
+**Why.** `FacilitiesService.create` in the parent API rejects `type === 'CLINIC'` because clinics are onboarded through its legacy clinic path with regulatory verification (A §7). Showing the option with the reason is clearer than hiding it or letting the API error surface.
+
 ---
 
 ## Blocked / environment
