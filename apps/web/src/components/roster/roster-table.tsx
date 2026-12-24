@@ -15,6 +15,7 @@ import {
 import { Baby, Lock, MoreHorizontal, Unlock } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { PlacementDialog } from '@/components/roster/placement-dialog';
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { AffiliationBadge } from '@/components/status-badge';
@@ -191,6 +192,7 @@ function RowActions({ row }: { row: RosterRow }) {
     row.facilityId,
   );
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [placing, setPlacing] = useState(false);
   const affiliationId = row.affiliationId;
   if (!affiliationId) return null;
 
@@ -243,6 +245,9 @@ function RowActions({ row }: { row: RosterRow }) {
               Request screening consent
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onSelect={() => setPlacing(true)}>
+            Change room or keyworker
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="text-red-600 focus:text-red-700"
@@ -252,6 +257,7 @@ function RowActions({ row }: { row: RosterRow }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <PlacementDialog row={row} open={placing} onOpenChange={setPlacing} />
       <ConfirmDialog
         open={confirmEnd}
         onOpenChange={setConfirmEnd}

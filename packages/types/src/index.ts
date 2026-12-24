@@ -4,3 +4,4 @@ export * from './api';
 export * from './region';
 export * from './facility';
 export * from './organization';
+export * from './onboarding';

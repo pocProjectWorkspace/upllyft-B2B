@@ -21,7 +21,7 @@ import {
   TabsTrigger,
   useToast,
 } from '@upllyft-b2b/ui';
-import { Mail, MoreHorizontal, Users } from 'lucide-react';
+import { FileSpreadsheet, Mail, MoreHorizontal, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -121,6 +121,17 @@ export default function StaffPage() {
       <PageHeader
         title="Staff"
         description="Organisation members, pending invitations and the people working at each site."
+        actions={
+          canManage && (
+            <Link
+              href={`/org/${slug}/staff/import`}
+              className="inline-flex items-center justify-center rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <FileSpreadsheet className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              Import from spreadsheet
+            </Link>
+          )
+        }
       />
 
       {canManage && (
