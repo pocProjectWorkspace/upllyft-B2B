@@ -170,6 +170,7 @@ function FacilitiesPage() {
         <FacilityFormDialog
           mode="create"
           organizationId={org.data.id}
+          allowClinic={canManage}
           open={creating}
           onOpenChange={setCreating}
           onCreated={(id) => router.push(`/org/${slug}/facilities/${id}`)}

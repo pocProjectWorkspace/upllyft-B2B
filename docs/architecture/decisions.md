@@ -151,6 +151,14 @@ Dates are absolute. "Parent" means the source repository described in D-001.
 
 **Would change if.** The platform moves to `upllyft.com`; the client already scopes cookies there too, so only the env values change.
 
+## D-022 — Platform-side changes go in as an unmerged PR (2026-12-25)
+
+**Decision.** Items 6–8 of the follow-up list (org-wide roster endpoint, clinic creation via `POST /facilities`, memberships on `/auth/me`) plus the `ORG_APP_URL`/CORS change were implemented on a branch of `pocProjectWorkspace/upllyft` and opened as PR #93. The PR is **not merged**.
+
+**Why.** Merging to that repo's `main` auto-deploys the API to production (Railway) and the hub to Vercel. That is an outward-facing, hard-to-reverse action the human should take after review; the runbook's autonomy covered this repository only. The B2B app was wired to work both with and without the PR (404 fallback for the roster, optional `facilityMemberships`, API rejection surfaced for clinic creation), so nothing here is blocked on it.
+
+**Diff hygiene.** The platform repo's touched files are not Prettier-formatted and its CI does not enforce it, so the PR keeps the files' existing formatting and limits itself to the intended hunks (+272/−69 across 14 files plus three new specs).
+
 ---
 
 ## Blocked / environment

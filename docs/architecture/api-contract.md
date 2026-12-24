@@ -88,9 +88,20 @@ Auth column: **Jwt** = bearer token required; **public** = none; **ADMIN** = `@R
 - Roster rows carry two separate booleans: `consentGranted` (may observe; `false` = record locked) and `screeningConsentGranted`.
 - The API error envelope is `{ statusCode, timestamp, path, method, message }`; `message` is a string or an array of strings.
 
+## Added by platform PR #93 (`pocProjectWorkspace/upllyft#93`, open, not yet merged)
+
+| Method | Path | Auth | Used by |
+|---|---|---|---|
+| GET | `/organizations/:slug/children` (`?facilityId=`) → facility roster rows + `facilityId`, `facilityName` | Jwt (org member, site staff or platform admin; 404 otherwise) | overview counts, children page (`useOrgChildren`; falls back to per-site fan-out when the API answers 404) |
+| POST | `/facilities` with `type: CLINIC` | platform ADMIN/SUPERADMIN or ACTIVE ADMIN `OrganizationMember` of `organizationId` | add-site dialog (`allowClinic` for org admins) |
+| GET | `/auth/me` → adds `facilityMemberships[]` (`facilityId, facilityName, facilityType, organizationId, organizationSlug, role, status`) and flattened `organizationMemberships[]` (`organizationId, slug, name, role, status`) | Jwt | resolver (site-only staff reach their org), `OrgProtect` (`hasAccess`), future site switcher |
+| — | `ORG_APP_URL` env on the API: organisation-admin invitation links point at this app | — | invitation emails land on `/accept-invitation` here |
+
+The app runs against an API with or without this PR: the roster hook detects the 404 and fans out, `facilityMemberships` is optional on `User`, and clinic creation simply surfaces the API's rejection message on older deployments.
+
 ## Gaps this app would benefit from (platform backlog)
 
-- An org-wide roster endpoint (`GET /organizations/:slug/children`) to replace the per-facility fan-out.
+- ~~An org-wide roster endpoint~~ — PR #93.
 - `GET /organizations/:slug/members/:id` (the parent resolves one member from the whole list).
-- A facility-aware token or switcher: the JWT carries a single `clinicId`, so multi-site admins rely on DB-resolved membership (`assertFacilityMember`), which this app already assumes.
-- Clinic creation through `POST /facilities` (today only NURSERY | SCHOOL).
+- ~~A facility-aware token or switcher~~ — PR #93 exposes memberships on `/auth/me`; the token itself is unchanged by design.
+- ~~Clinic creation through `POST /facilities`~~ — PR #93 (org admins and platform staff).

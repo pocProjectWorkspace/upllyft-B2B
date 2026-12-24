@@ -49,7 +49,7 @@ Compared side by side with the platform's shell, typography, colours and core co
 1. ~~Roster placement UI~~ — done (PR #13).
 2. ~~Component tests~~ — done: React Testing Library + jsdom, 61 tests (PR #14).
 3. ~~Promote `lint` and `build` to blocking~~ — done (PR #14).
-4. **Platform backlog** (see `api-contract.md` "Gaps"): org-wide roster endpoint, single-member endpoint, facility-aware token or switcher, clinic creation via `/facilities`.
+4. ~~Platform backlog~~ — org-wide roster, clinic creation, memberships on `/auth/me` and `ORG_APP_URL` are in platform PR #93 (open, unmerged; D-022). Remaining: a single-member endpoint.
 5. ~~Spreadsheet staff import~~ — done at `/org/[slug]/staff/import` (PR #13).
 6. **Shared package drift**: `packages/{ui,api-client,types}` were copied from `9eda9ea`. Diff against the platform periodically (`git -C ../upllyft-parent diff 9eda9ea..main -- packages/`).
 
