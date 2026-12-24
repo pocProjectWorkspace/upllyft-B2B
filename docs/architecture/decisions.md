@@ -138,6 +138,19 @@ Dates are absolute. "Parent" means the source repository described in D-001.
 
 **Why.** Vitest 3 pulls vite 7 by default, which is ESM-only and requires Node 20.19 or newer. The toolchain is pinned to Node 20.11.0 to match the platform (D-009), and CI failed with `ERR_REQUIRE_ESM`. Vite 6 is a supported Vitest 3 peer and runs on Node 20.11. Remove the override when the platform moves its Node pin.
 
+## D-021 — Hosting domain: `orgs.safehaven-upllyft.com` (2026-12-24)
+
+**Decision.** The production host for this app is `orgs.safehaven-upllyft.com`, a sibling of the hub (`app.safehaven-upllyft.com`), with previews on Vercel's default `*.vercel.app` hosts. `NEXT_PUBLIC_APP_URL=https://orgs.safehaven-upllyft.com`, `NEXT_PUBLIC_APP_MAIN_URL=https://app.safehaven-upllyft.com`, `NEXT_PUBLIC_API_URL` = the platform API origin.
+
+**Why.** Shared sign-in requires the host to sit under a registrable domain the API client scopes cookies to (`.safehaven-upllyft.com` or `.upllyft.com`, `packages/api-client/src/client.ts`). `safehaven-upllyft.com` is the domain the platform actually serves today and its API CORS allowlist already matches `*.safehaven-upllyft.com`, so no CORS change is needed for production. Preview hosts on `*.vercel.app` cannot share cookies and need `CORS_EXTRA_ORIGINS` on the API; they work with a separate sign-in, which is fine for previews.
+
+**What it settles.**
+- CORS: production is covered by the existing regex; `http://localhost:3010` is added for local dev in the platform PR (`feat/org-app-support`); previews need `CORS_EXTRA_ORIGINS=https://<preview>.vercel.app` if they must call the API.
+- Invitation emails: the platform PR adds `ORG_APP_URL`; set it to `https://orgs.safehaven-upllyft.com` on the API so organisation-admin invitation links land in this app.
+- DNS: one CNAME `orgs` → Vercel (`cname.vercel-dns.com`), DNS-only in Cloudflare like the other hosts. Not done here (runbook limit); listed in `04-summary.md`.
+
+**Would change if.** The platform moves to `upllyft.com`; the client already scopes cookies there too, so only the env values change.
+
 ---
 
 ## Blocked / environment
