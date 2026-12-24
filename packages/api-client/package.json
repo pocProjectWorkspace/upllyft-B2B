@@ -24,7 +24,7 @@
     "@upllyft-b2b/config": "workspace:*",
     "@upllyft-b2b/types": "workspace:*",
     "next": "^16.0.0",
-    "react": "^19.0.0",
+    "react": "19.2.3",
     "typescript": "^5.7.0"
   }
 }
