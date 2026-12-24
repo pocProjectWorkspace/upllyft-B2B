@@ -46,11 +46,11 @@ Compared side by side with the platform's shell, typography, colours and core co
 
 ## Open follow-ups
 
-1. **Roster placement UI**: the hook and endpoint for moving a child between rooms / changing keyworker exist (`useRosterMutations().place`); no dialog yet.
-2. **Component tests**: only pure modules are unit-tested. Add React Testing Library once the platform API is reachable in CI or mocked.
-3. **Promote `lint` and `build` to blocking** in CI once they have stayed green for a few merges (they are green now).
+1. ~~Roster placement UI~~ — done (PR #13).
+2. ~~Component tests~~ — done: React Testing Library + jsdom, 61 tests (PR #14).
+3. ~~Promote `lint` and `build` to blocking~~ — done (PR #14).
 4. **Platform backlog** (see `api-contract.md` "Gaps"): org-wide roster endpoint, single-member endpoint, facility-aware token or switcher, clinic creation via `/facilities`.
-5. **Spreadsheet staff import** was left out (D-004); the platform has `/organizations/:slug/onboarding/*` for it.
+5. ~~Spreadsheet staff import~~ — done at `/org/[slug]/staff/import` (PR #13).
 6. **Shared package drift**: `packages/{ui,api-client,types}` were copied from `9eda9ea`. Diff against the platform periodically (`git -C ../upllyft-parent diff 9eda9ea..main -- packages/`).
 
 ## What the human must do
@@ -63,6 +63,11 @@ Compared side by side with the platform's shell, typography, colours and core co
 - **Node 20 locally**: no version manager was installed on the machine; local checks ran on Node 24.16. CI uses `.nvmrc`. Install `fnm`/`nvm` if you want local parity.
 
 ## Verification record (2026-12-24)
+
+- **Real-data walk against the platform API (evening, 2026-12-24).** The platform API (`pocProjectWorkspace/upllyft` at `main`, fresh clone, placeholder `.env`, `EMAIL_SEND_DISABLED=true`) ran on `localhost:3001` against a dedicated pgvector Postgres container seeded with the platform's own `db:seed`, `db:seed:org` and `db:seed:nursery-demo`. In Chrome against this app on `localhost:3010`:
+  - Nursery owner (`nursery.lead@upllyft.demo`): login → resolver → `/org/little-explorers-demo` overview with live counts (1 site, 2 staff, 3 children, 1 awaiting consent); facilities list and detail (licence, emirate, capability map from the API); children tab with the three seeded consent states (locked / observe only / observe + screen); **placement dialog write round-trip** (keyworker cleared then restored, roster refetched); staff page (organisation members, site staff, invitations tabs); children page with site/status/consent filters; **settings save** (about text + primary colour) with the sidebar re-tinting from the saved colour.
+  - Platform admin (`admin@upllyft.com`): login → `/admin` dashboard tiles and `/admin/organisations` listing both seeded organisations with kind, admin and status.
+  - No console errors or hydration warnings on any screen. No shape mismatches between `packages/types` and the API responses were found; nothing in `packages/types` needed changing.
 
 - **Working copy at the pushed `main` (`7e633fa`)**: `pnpm install` (frozen lockfile), `type-check`, `test` (42 passing), `format:check`, `lint` (0 errors, informational React Compiler warnings only) and `build` (17 routes) all green on Node 24.16 / pnpm 10.23.0. `next dev` served `/login` 200, redirected `/`, `/org/*` and `/admin` to `/login?next=` without a session, and returned 404 for unknown routes.
 - **Fresh clone from GitHub**: the clone succeeded at `7e633fa`, but the install-and-check run was stopped by the development environment at the `pnpm install` step because the machine ran critically low on memory. It was not re-run. The clone is byte-identical to the verified working copy (same commit, `git status` clean), so the gap is only the independent re-execution, not a known defect. **Re-run `pnpm install && pnpm type-check && pnpm test && pnpm build` from a fresh clone before the first deploy.**
