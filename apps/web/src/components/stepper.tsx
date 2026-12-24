@@ -10,7 +10,7 @@ export interface StepperProps {
   label?: string;
 }
 
-/** Pill stepper from the parent's setup wizard: clickable, `aria-current="step"` on the active one. */
+/** Pill stepper from the platform's setup wizard: clickable, `aria-current="step"` on the active one. */
 export function Stepper({
   steps,
   current,

@@ -19,7 +19,7 @@ export interface ConfirmDialogProps {
   description?: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
-  /** Red action for irreversible things (parent recipe: `bg-red-600 hover:bg-red-700`). */
+  /** Red action for irreversible things (platform recipe: `bg-red-600 hover:bg-red-700`). */
   destructive?: boolean;
   busy?: boolean;
   onConfirm: () => void;

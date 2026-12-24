@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Countries the platform serves today; mirrors the parent's setup wizard list. */
+/** Countries the platform serves today; mirrors the platform's setup wizard list. */
 export const COUNTRIES = ['India', 'UAE', 'Saudi Arabia'] as const;
 
 const optionalTrimmed = (max: number) =>

@@ -12,7 +12,7 @@ export interface FieldProps {
 }
 
 /**
- * Label + control + hint/error, in the parent's spacing (`space-y-2`, `text-xs text-red-500`).
+ * Label + control + hint/error, in the platform's spacing (`space-y-2`, `text-xs text-red-500`).
  * Used with React Hook Form's `register` on plain inputs; keeps every form reading the same.
  */
 export function Field({
