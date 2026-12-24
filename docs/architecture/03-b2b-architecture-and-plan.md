@@ -112,20 +112,22 @@ All versions in §1.2 are the parent's. Additions not in the parent: **none**. R
 
 ## 6. Work breakdown
 
+All twelve steps were completed on 2026-12-24 (PRs #1–#9 on `main`). Notes on scope changes are in `decisions.md` D-018.
+
 Each step is a `feat/<step>` branch → PR → squash-merge. Acceptance check runs `pnpm install`, `pnpm lint`, `pnpm type-check`, `pnpm build` once they exist.
 
-- [ ] **S1 Repo foundation** — `.nvmrc`, root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.gitignore`, `.editorconfig`, `.prettierrc`, `packages/config`, `AGENTS.md`, `README.md`, `apps/web/.env.example`, CI workflow. Accept: `pnpm install` succeeds; CI file parses.
-- [ ] **S2 Shared packages** — `packages/types`, `packages/api-client`, `packages/ui` copied and renamed; each `type-check`s. Accept: `pnpm type-check` green.
-- [ ] **S3 App skeleton** — `apps/web` with `next.config.ts`, `globals.css` (tokens + Inter), root layout with server-user promise, providers, `proxy.ts`, `error.tsx`, `not-found.tsx`, `loading.tsx`, placeholder home. Accept: `pnpm build` green; `pnpm dev` serves `/`.
-- [ ] **S4 Auth flow** — `/login`, `/forgot-password`, `/reset-password`, `/callback`, `/accept-invitation`, `/invitations`, `lib/api/auth.ts`. Accept: build green; pages render without API (error state shown).
-- [ ] **S5 Org shell + guard** — `OrgProtect`, `org-theme.ts`, org layout with sidebar + mobile nav, `/` resolver, `/org/[slug]` overview with stat tiles and checklist, `lib/api/organizations.ts` + `orgKeys`, `hooks/use-organizations.ts`. Accept: build green; loading/empty/error states present.
-- [ ] **S6 Setup wizard** — `/org/[slug]/setup` with RHF + Zod steps, status panels, `Stepper` component. Accept: build green.
-- [ ] **S7 Facilities** — list + detail (Overview/Staff/Rooms tabs), create facility dialog, `lib/api/facilities.ts`, `DataTable`, `FilterBar`, `StatusBadge`. Accept: build green.
-- [ ] **S8 Staff** — org members + facility staff table, invite form, status actions, `ConfirmDialog`. Accept: build green.
-- [ ] **S9 Children roster** — cross-facility roster table with affiliation/consent badges, facility filter, `lib/api/roster.ts`. Accept: build green.
-- [ ] **S10 Settings + admin console** — `/org/[slug]/settings` (RHF form, branding), `/admin` layout, `/admin/organisations` with status tabs, create, onboard nursery, review dialog. Accept: build green.
-- [ ] **S11 Tests + CI hardening** — Vitest for `lib/access.ts`, `safe-next.ts`, `org-theme.ts`, query-key factories, zod schemas; `test` task in turbo and CI. Accept: `pnpm test` green locally and in the workflow file.
-- [ ] **S12 Docs** — `CLAUDE.md`, `README.md` final, `api-contract.md`, tick this list.
+- [x] **S1 Repo foundation** — `.nvmrc`, root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.gitignore`, `.editorconfig`, `.prettierrc`, `packages/config`, `AGENTS.md`, `README.md`, `apps/web/.env.example`, CI workflow. Accept: `pnpm install` succeeds; CI file parses.
+- [x] **S2 Shared packages** — `packages/types`, `packages/api-client`, `packages/ui` copied and renamed; each `type-check`s. Accept: `pnpm type-check` green.
+- [x] **S3 App skeleton** — `apps/web` with `next.config.ts`, `globals.css` (tokens + Inter), root layout with server-user promise, providers, `proxy.ts`, `error.tsx`, `not-found.tsx`, `loading.tsx`, placeholder home. Accept: `pnpm build` green; `pnpm dev` serves `/`.
+- [x] **S4 Auth flow** — `/login`, `/forgot-password`, `/reset-password`, `/callback`, `/accept-invitation`, `/invitations`, `lib/api/auth.ts`. Accept: build green; pages render without API (error state shown).
+- [x] **S5 Org shell + guard** — `OrgProtect`, `org-theme.ts`, org layout with sidebar + mobile nav, `/` resolver, `/org/[slug]` overview with stat tiles and checklist, `lib/api/organizations.ts` + `orgKeys`, `hooks/use-organizations.ts`. Accept: build green; loading/empty/error states present.
+- [x] **S6 Setup wizard** — `/org/[slug]/setup` with RHF + Zod steps, status panels, `Stepper` component. Accept: build green.
+- [x] **S7 Facilities** — list + detail (Overview/Staff/Rooms tabs), create facility dialog, `lib/api/facilities.ts`, `DataTable`, `FilterBar`, `StatusBadge`. Accept: build green.
+- [x] **S8 Staff** — org members + facility staff table, invite form, status actions, `ConfirmDialog`. Accept: build green.
+- [x] **S9 Children roster** — cross-facility roster table with affiliation/consent badges, facility filter, `lib/api/roster.ts`. Accept: build green.
+- [x] **S10 Settings + admin console** — `/org/[slug]/settings` (RHF form, branding), `/admin` layout, `/admin/organisations` with status tabs, create, onboard nursery, review dialog. Accept: build green.
+- [x] **S11 Tests + CI hardening** — Vitest for `lib/access.ts`, `safe-next.ts`, `org-theme.ts`, query-key factories, zod schemas; `test` task in turbo and CI. Accept: `pnpm test` green locally and in the workflow file.
+- [x] **S12 Docs** — `CLAUDE.md`, `README.md` final, `api-contract.md`, tick this list.
 
 ## 7. Assumptions and decisions
 
