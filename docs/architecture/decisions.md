@@ -1,0 +1,128 @@
+# Decisions log — upllyft-B2B
+
+Every choice made on the human's behalf while building this repo from the
+`ADOPT_PARENT_ARCHITECTURE.md` runbook. Newest at the bottom. Each entry
+states the decision, why, and what would change it.
+
+Dates are absolute. "Parent" means the source repository described in D-001.
+
+---
+
+## D-001 — The source repository is `pocProjectWorkspace/upllyft`, not `upllyft-parent` (2026-12-24)
+
+**Decision.** Treat `https://github.com/pocProjectWorkspace/upllyft` (default branch `main`, HEAD `9eda9ea`, 2026-12-18) as the parent. It is cloned read-only at `../upllyft-parent`.
+
+**Why.** The runbook names `pocProjectWorkspace/upllyft-parent`, which does not exist (`gh repo view` → "Could not resolve to a Repository"). The same org holds `upllyft`, a TypeScript Turborepo monorepo whose own docs describe it as the Upllyft platform ("parents, therapists, educators, clinics and nurseries"). The target repo `upllyft-B2B` exists in the same org and is empty, exactly as the runbook states. No other candidate exists in the org.
+
+**Would change if.** A different repository is pointed out. Everything in `docs/architecture/01-*` cites paths under `../upllyft-parent`, so re-mapping is mechanical.
+
+## D-002 — The B2B product shares the parent's API, database and login (2026-12-24)
+
+**Decision.** `upllyft-B2B` is a **frontend-only** sibling. It calls the parent's NestJS API over `NEXT_PUBLIC_API_URL`, uses the same JWT/cookie auth, and stores nothing of its own. No `apps/api`, no Prisma schema, no migrations live here.
+
+**Why.** The parent's locked tenancy design (`../upllyft-parent/docs/tenancy-and-multi-setting-model.md` §0) says: "B2C and B2B are two go-to-market motions over **one** model, not two architectures." The parent already models the B2B account hierarchy (`Organization → Facility → Room`, `FacilityMember`, `ChildAffiliation`, `ChildConsent`) and already ships an organisation onboarding journey (commits `41fc824`, `b98dd4c`). A second API would fork a 5.6k-line schema and break the single-child-record invariant that the whole model exists to protect.
+
+**Consequences.**
+- New B2B endpoints are built in the parent API; this repo tracks the contract it consumes in `docs/architecture/api-contract.md` (Phase 4).
+- Local dev needs the parent API on `http://localhost:3001` (or a deployed API URL). The README says so.
+- Cookies: the parent scopes auth cookies to `.safehaven-upllyft.com` in prod. The B2B host must sit under the same registrable domain for shared login to work; the deployment summary lists this as a manual step.
+
+**Would change if.** The business wants B2B data-residency or billing isolation that the shared model cannot give.
+
+## D-003 — Who the B2B users are (2026-12-24)
+
+**Decision.** Organisations and their facility staff:
+- **Account**: `Organization` with `kind ∈ {CLINIC_GROUP, NURSERY_GROUP, SCHOOL_GROUP, NGO}`.
+- **Sites**: `Facility` with `type ∈ {CLINIC, NURSERY, SCHOOL}`.
+- **People**: `FacilityMember` roles `OWNER, ADMIN, CLINICAL_LEAD, THERAPIST, INCLUSION_LEAD, KEYWORKER, RECEPTION, BILLING`, plus platform `ADMIN`/`SUPERADMIN` for support.
+
+**Why.** Brief field was blank. These are the exact enums the parent defines for B2B tenancy (tenancy doc §3–4). "Employers" and "partners" are not modelled by the parent and are left out.
+
+## D-004 — Main things B2B users need to do (2026-12-24)
+
+**Decision.** Initial scope, in order: sign in / accept invite → organisation onboarding → organisation overview dashboard → facilities list/detail → staff & invitations → children roster (affiliations, consent status, rooms) → observations/screenings & referrals (read-first) → organisation settings & billing (read-first).
+
+**Why.** Brief field was blank. Derived from the parent's facility capability map (`packages/types/src/facility.ts`), the nursery roadmap (`docs/nursery-early-identification-roadmap.md`) and the clinic-management build plans. Read-first screens avoid inventing write endpoints the parent API does not have.
+
+## D-005 — Roles and permissions (2026-12-24)
+
+**Decision.** Authority comes from membership rows, not the platform `Role` enum. Client-side gating uses `FacilityMember.role` and `FACILITY_CAPABILITIES[facility.type]`; platform `ADMIN`/`SUPERADMIN` are always accepted (the parent's RolesGuard lets SUPERADMIN bypass everything, and its CLAUDE.md warns that front-ends must accept both).
+
+**Why.** Tenancy doc §8.2: the platform `ORGANIZATION` role is dead and "we should stop adding to `Role`".
+
+## D-006 — Web only, no mobile app (2026-12-24)
+
+**Decision.** One Next.js app. No Expo app in this repo.
+
+**Why.** Brief field was blank. The parent's mobile app is parent-facing (Mira, screenings, journey). B2B workflows here are admin/desk work (rosters, staff, settings). Adding Expo would also double the toolchain for no screen the brief asks for. The monorepo shape leaves room for `apps/mobile` later.
+
+## D-007 — Hosting target: Vercel for the web app (2026-12-24)
+
+**Decision.** `apps/web/vercel.json` mirrors the parent's. No deploy is performed; the manual steps are listed in `04-summary.md`.
+
+**Why.** The parent deploys every web app to Vercel (CLAUDE.md "Deployment"). Same platform keeps the `/api/:path*` rewrite and cookie topology identical.
+
+## D-008 — Monorepo shape, package scope and names (2026-12-24)
+
+**Decision.** Same Turborepo + pnpm workspace shape as the parent: `apps/web` plus `packages/{ui,api-client,types,config}`. Package scope is `@upllyft-b2b/*`; the web app is `@upllyft-b2b/web`; product title "Upllyft for Organisations". Shared packages are **copied once** from the parent (not consumed as a dependency) and trimmed to what the B2B app uses.
+
+**Why.** Ground rule 7 asks for renamed scopes with no stray parent identifiers; ground rule 3 asks for the same structure. The parent's packages are private and unpublished, so a shared-package dependency would need a registry or git submodule the parent does not have. "Upllyft" itself is the brand, not a parent identifier, so it stays.
+
+**Sync strategy.** `docs/architecture/03-*` §2 records the parent commit each copied file came from so a later diff is cheap.
+
+## D-009 — Toolchain versions follow the parent exactly (2026-12-24)
+
+**Decision.** Node `20.11.0` (`.nvmrc`), `pnpm@10.23.0` (`packageManager`), Turbo `^2.8.3`, and the same Next/React/Tailwind/TanStack/RHF/Zod/Radix versions as `apps/web-main`. Local machine runs Node 24.16 without a version manager; builds were verified on it and CI pins `.nvmrc`. Noted under "Blocked / environment" below.
+
+## D-010 — Git workflow (2026-12-24)
+
+**Decision.** Short-lived `feat/<step>` branches, PRs opened and squash-merged with `gh` using the `pocProjectWorkspace` account (the active `AITeamTocumulus` account has read-only access to the target; checked via the GitHub API). The very first commit goes straight to `main` because an empty repo cannot take a PR. Conventional-commit messages with scopes, as in the parent's history.
+
+## D-011 — Reuse the Upllyft logo and favicon (2026-12-24)
+
+**Decision.** Copy `logo.png` and `favicon.ico` from the parent's `apps/web-main/public/`. Leave `Mira.png` and the Next boilerplate SVGs behind.
+
+**Why.** The parent has no `LICENSE` file and every package is private (all rights reserved by default). Both repos belong to the same GitHub organisation, so the brand mark is the owner's own asset and "Upllyft for Organisations" is a product of the same brand. Third-party assets: lucide-react (ISC) and Inter (SIL OFL via Google Fonts) are permissively licensed.
+
+## D-012 — Prettier at the repo root (2026-12-24)
+
+**Decision.** Add `prettier ^3.9.5` and a root `.prettierrc` with the parent's API settings (`singleQuote: true`, `trailingComma: "all"`). No husky or lint-staged, matching the parent.
+
+**Why.** The parent formats only `apps/api`; its web code has no formatter. Ground rule 5 allows a dependency the parent does not use when listed with a reason: a formatter is the cheapest way to keep a greenfield codebase consistent, and the settings are the parent's own.
+
+## D-013 — Route-level error boundaries (2026-12-24)
+
+**Decision.** Ship `error.tsx` and `not-found.tsx` at the app root and `error.tsx` under `/org/[slug]` and `/admin`.
+
+**Why.** The parent has none (B §3), but the runbook's Phase 4 step 4 asks for error boundaries and every screen must have an error state. App Router's file convention is the parent-native way to do it without a library.
+
+## D-014 — Load Inter with `next/font/google` (2026-12-24)
+
+**Decision.** `globals.css` keeps `--font-sans: "Inter", system-ui, sans-serif` and the root layout loads Inter (400–700) through `next/font/google`, assigning it to the `--font-sans` variable.
+
+**Why.** The parent declares Inter but never loads it, so production renders in system-ui (C §1). The intent in the token is clear; loading the font makes the B2B app match the design the parent specified rather than the accidental fallback. Inter is SIL OFL. This is an intentional parity difference and is listed in `04-summary.md`.
+
+## D-015 — Forms use React Hook Form + Zod (2026-12-24)
+
+**Decision.** All B2B forms use `react-hook-form` with `zodResolver` through the `Form*` wrappers that `@upllyft/ui` already exports.
+
+**Why.** The parent's CLAUDE.md states "React Hook Form + Zod for forms", the ui package ships the wrappers, and the dependencies are already declared in web-main. Web-main simply never adopted them (B §1). Following the documented convention rather than the accidental one gives validation, error display and submit state for free on every B2B form.
+
+## D-016 — Unit tests with Vitest (2026-12-24)
+
+**Decision.** `apps/web` gets Vitest for pure modules (access helpers, `safe-next`, `org-theme`, query keys, zod schemas). No component or e2e tests in this pass.
+
+**Why.** The parent has no web tests at all; its only runner is Jest in the API. The runbook's Phase 4 step 7 asks for tests of the established patterns. Vitest is the standard runner for Next/TS projects without a Jest setup and needs no Babel config. Listed as a dependency the parent does not use, with this reason.
+
+## D-017 — A separate thin API was considered and rejected (2026-12-24)
+
+**Decision.** No `apps/api` in this repo, even a thin NestJS service sharing the parent's Prisma schema.
+
+**Why.** The backend map (A, synthesis section) notes real friction in the parent API: 85 eager modules, hard-required Stripe/Google keys at boot, unguarded crons. A thin sibling service was weighed. It would still need a copy of the 6,075-line schema to generate a client, and two services writing the same tables with two migration histories is the fork the tenancy design forbids. The friction belongs in the parent's own backlog; this repo stays frontend-only (D-002).
+
+---
+
+## Blocked / environment
+
+- **No Node 20 locally.** No nvm/fnm/volta on the machine; Node 24.16 was used for local checks. CI uses `.nvmrc`. Not installing a version manager system-wide (outside the workspace).
+- **Parent API not running locally.** Screens were verified for loading/empty/error states against an unreachable API and via type-check/build; happy-path data rendering needs a running parent API with seeded org data (`pnpm --filter @upllyft/api db:seed:org` in the parent).

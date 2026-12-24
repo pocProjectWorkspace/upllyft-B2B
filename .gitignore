@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.next/
+.turbo/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Testing
+coverage/
+
+# Misc
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.vercel
+
+# Private local notes — never commit (public repo). Suffix any such file with .local.md
+*.local.md
+
+# npm lockfiles — this is a pnpm workspace; the root pnpm-lock.yaml is canonical
+package-lock.json
+
+# local agent/tool state (per-machine)
+.claude/
+.serena/
