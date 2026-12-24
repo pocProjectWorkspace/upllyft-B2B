@@ -38,6 +38,8 @@ type Props =
   | {
       mode: 'create';
       organizationId: string;
+      /** Org admins and platform staff may add a clinic (platform PR #93). */
+      allowClinic?: boolean;
       open: boolean;
       onOpenChange: (open: boolean) => void;
       onCreated?: (facilityId: string) => void;
@@ -210,9 +212,9 @@ export function FacilityFormDialog(props: Props) {
               className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900"
               role="status"
             >
-              Clinics are onboarded by the Upllyft team so their regulatory
-              details can be verified. Ask them to add this clinic, or add it as
-              a nursery or school if that is what it is.
+              {props.allowClinic
+                ? 'A clinic starts in draft compliance until the Upllyft team verifies its licence. Cases, clinical notes and billing open up once it is active.'
+                : 'Clinics are added by an organisation administrator or the Upllyft team so their regulatory details can be verified.'}
             </p>
           )}
 
@@ -287,7 +289,9 @@ export function FacilityFormDialog(props: Props) {
             </Button>
             <Button
               type="submit"
-              disabled={busy || (!isEdit && type === 'CLINIC')}
+              disabled={
+                busy || (!isEdit && type === 'CLINIC' && !props.allowClinic)
+              }
             >
               {busy ? 'Saving…' : isEdit ? 'Save changes' : 'Add site'}
             </Button>

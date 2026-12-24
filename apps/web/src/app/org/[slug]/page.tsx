@@ -1,6 +1,5 @@
 'use client';
 
-import { useQueries } from '@tanstack/react-query';
 import { Skeleton } from '@upllyft-b2b/ui';
 import {
   Baby,
@@ -15,16 +14,14 @@ import { useParams } from 'next/navigation';
 import Image from '@/components/app-image';
 import { ErrorState } from '@/components/error-state';
 import { FacilityTypeBadge, ComplianceBadge } from '@/components/status-badge';
+import { useOrgChildren } from '@/hooks/use-org-children';
 import {
   useOrgAccess,
   useOrgFacilities,
   useOrganization,
   useOrganizationStats,
 } from '@/hooks/use-organizations';
-import { facilityKeys, getRoster } from '@/lib/api/facilities';
 import { pluralize } from '@/lib/format';
-
-const ROSTER_FANOUT_LIMIT = 12;
 
 export default function OrgOverviewPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -34,22 +31,15 @@ export default function OrgOverviewPage() {
   const org = orgQuery.data ?? null;
   const facilities = useOrgFacilities(org?.id);
 
-  // Children and pending consents are per facility; there is no org-wide roster
-  // endpoint, so fan out over the org's sites (capped for very large groups).
-  const rosters = useQueries({
-    queries: facilities.data.slice(0, ROSTER_FANOUT_LIMIT).map((f) => ({
-      queryKey: facilityKeys.roster(f.id),
-      queryFn: () => getRoster(f.id),
-      enabled: !!org,
-    })),
-  });
-  const rosterLoading = rosters.some((q) => q.isPending);
-  const rosterRows = rosters.flatMap((q) => q.data ?? []);
+  // Children and pending consents come from the org-wide roster (or a per-site
+  // fan-out on older API deployments; see useOrgChildren).
+  const children = useOrgChildren(slug, facilities.data);
+  const rosterLoading = facilities.isPending || children.isLoading;
+  const rosterRows = children.rows ?? [];
   const childCount = rosterRows.length;
   const pendingConsent = rosterRows.filter(
     (r) => r.affiliationStatus === 'PENDING_CONSENT',
   ).length;
-  const rosterTruncated = facilities.data.length > ROSTER_FANOUT_LIMIT;
 
   if (orgQuery.isPending) {
     return (
@@ -106,9 +96,7 @@ export default function OrgOverviewPage() {
     {
       label: 'Children',
       value: rosterLoading ? null : childCount,
-      hint: rosterTruncated
-        ? `first ${ROSTER_FANOUT_LIMIT} sites`
-        : 'on your rosters',
+      hint: 'on your rosters',
       href: `/org/${slug}/children`,
       icon: Baby,
     },

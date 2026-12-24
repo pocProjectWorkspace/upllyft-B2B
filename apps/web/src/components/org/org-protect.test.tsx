@@ -27,8 +27,13 @@ const access: {
   isResolved: true,
   query: { isError: false },
 };
+const site = { count: 0 };
 vi.mock('@/hooks/use-organizations', () => ({
-  useOrgAccess: () => access,
+  useOrgAccess: () => ({
+    ...access,
+    siteMemberships: [],
+    hasAccess: access.isPlatformAdmin || !!access.membership || site.count > 0,
+  }),
 }));
 
 import { OrgProtect } from './org-protect';
@@ -53,6 +58,18 @@ describe('OrgProtect', () => {
     access.isResolved = true;
     access.query = { isError: false };
     auth.user = { id: 'u1', role: 'USER' };
+    site.count = 0;
+  });
+
+  it('lets site-only staff in through their facility membership', () => {
+    site.count = 1;
+    renderWithQuery(
+      <OrgProtect slug="bright-start">
+        <p>workspace</p>
+      </OrgProtect>,
+    );
+    expect(screen.getByText('workspace')).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it('renders children for an ACTIVE member of an ACTIVE org', () => {

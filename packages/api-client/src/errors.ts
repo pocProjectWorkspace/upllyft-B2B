@@ -19,3 +19,8 @@ export function getApiErrorMessage(
   if (error instanceof Error && error.message) return error.message;
   return fallback;
 }
+
+/** HTTP status of a failed request, or null when the request never reached the server. */
+export function getApiErrorStatus(error: unknown): number | null {
+  return isAxiosError(error) ? (error.response?.status ?? null) : null;
+}

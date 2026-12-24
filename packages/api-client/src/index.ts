@@ -35,4 +35,4 @@ export {
 } from './hooks/useNavigation';
 export { APP_URLS, HUB_FALLBACK_HREF, type AppName } from './nav-config';
 export { firstNameOf } from './display-name';
-export { getApiErrorMessage } from './errors';
+export { getApiErrorMessage, getApiErrorStatus } from './errors';

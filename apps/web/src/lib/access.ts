@@ -4,6 +4,7 @@ import {
   type FacilityRole,
   type MyOrgMembership,
   type User,
+  type UserFacilityMembership,
 } from '@upllyft-b2b/types';
 
 /**
@@ -52,4 +53,53 @@ export function setupPathFor(slug: string): string {
 /** Is this org open for business (anything other than setup/review/suspended)? */
 export function isOrgActive(status: string | undefined): boolean {
   return (status ?? 'ACTIVE') === 'ACTIVE';
+}
+
+/** ACTIVE site memberships the user holds inside the organisation with this slug. */
+export function siteMembershipsFor(
+  user: Pick<User, 'facilityMemberships'> | null | undefined,
+  slug: string,
+): UserFacilityMembership[] {
+  return (user?.facilityMemberships ?? []).filter(
+    (m) => m.organizationSlug === slug && m.status === 'ACTIVE',
+  );
+}
+
+/** One entry per organisation the user can open, from org memberships and site memberships. */
+export interface ReachableOrg {
+  slug: string;
+  name: string;
+  /** 'ADMIN' | 'MEMBER' for org members; the site role (e.g. 'KEYWORKER') for site-only staff. */
+  role: string;
+  via: 'organisation' | 'site';
+  status?: MyOrgMembership['organization']['status'];
+  primaryColor?: string | null;
+}
+
+export function reachableOrganisations(
+  orgs: MyOrgMembership[] | undefined,
+  user: Pick<User, 'facilityMemberships'> | null | undefined,
+): ReachableOrg[] {
+  const out = new Map<string, ReachableOrg>();
+  for (const m of orgs ?? []) {
+    if (m.status !== 'ACTIVE') continue;
+    out.set(m.organization.slug, {
+      slug: m.organization.slug,
+      name: m.organization.name,
+      role: m.role,
+      via: 'organisation',
+      status: m.organization.status,
+      primaryColor: m.organization.primaryColor,
+    });
+  }
+  for (const f of user?.facilityMemberships ?? []) {
+    if (f.status !== 'ACTIVE' || out.has(f.organizationSlug)) continue;
+    out.set(f.organizationSlug, {
+      slug: f.organizationSlug,
+      name: f.facilityName,
+      role: f.role,
+      via: 'site',
+    });
+  }
+  return [...out.values()];
 }

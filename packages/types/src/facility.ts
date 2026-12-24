@@ -286,6 +286,12 @@ export interface RosterChild {
   claim: { id: string; status: string; expiresAt: string } | null;
 }
 
+/** One row of `GET /organizations/:slug/children`: a roster row stamped with its site. */
+export interface OrgRosterRow extends RosterChild {
+  facilityId: string;
+  facilityName: string;
+}
+
 export interface CreateFacilityPayload {
   name: string;
   type: FacilityType;

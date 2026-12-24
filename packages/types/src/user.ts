@@ -44,6 +44,33 @@ export interface User {
     secondaryColor?: string | null;
     accentColor?: string | null;
   } | null;
+  /**
+   * Every ACTIVE site membership (platform PR #93). The JWT carries a single
+   * clinicId, so a multi-site admin's other sites only appear here. Optional:
+   * older API deployments omit it.
+   */
+  facilityMemberships?: UserFacilityMembership[];
+  /** Every organisation membership, flattened for a switcher. Optional, as above. */
+  organizationMemberships?: UserOrganizationMembership[];
+}
+
+/** Mirrors the shape the platform's AuthService.getProfile builds. */
+export interface UserFacilityMembership {
+  facilityId: string;
+  facilityName: string;
+  facilityType: 'CLINIC' | 'NURSERY' | 'SCHOOL';
+  organizationId: string;
+  organizationSlug: string;
+  role: string;
+  status: string;
+}
+
+export interface UserOrganizationMembership {
+  organizationId: string;
+  slug: string;
+  name: string;
+  role: 'ADMIN' | 'MEMBER';
+  status: string;
 }
 
 /** Platform staff: the API's RolesGuard lets SUPERADMIN through every ADMIN check. */

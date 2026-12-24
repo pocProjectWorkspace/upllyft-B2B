@@ -28,11 +28,13 @@ export function OrgProtect({ slug, children }: OrgProtectProps) {
   const { isReady } = useRequireAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const { membership, isPlatformAdmin, isResolved, query } = useOrgAccess(slug);
+  const { membership, hasAccess, isPlatformAdmin, isResolved } =
+    useOrgAccess(slug);
 
-  const isMember = isPlatformAdmin || !!membership;
-  const denied =
-    !isPlatformAdmin && isResolved && (query.isError || !membership);
+  // Org members, site staff and platform admins get in; the API still checks
+  // every request. Once memberships have resolved, no access of any kind is a deny.
+  const isMember = hasAccess;
+  const denied = !isPlatformAdmin && isResolved && !hasAccess;
 
   const setupPath = setupPathFor(slug);
   const needsSetup =

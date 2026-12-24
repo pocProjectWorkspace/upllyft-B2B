@@ -16,7 +16,7 @@ import {
   orgKeys,
   updateOrgSettings,
 } from '@/lib/api/organizations';
-import { findMembership } from '@/lib/access';
+import { findMembership, siteMembershipsFor } from '@/lib/access';
 
 /** The signed-in user's memberships. Platform admins skip it (they can open any org). */
 export function useMyOrganizations(options: { enabled?: boolean } = {}) {
@@ -38,9 +38,17 @@ export function useOrgAccess(slug: string) {
     () => findMembership(orgs.data, slug),
     [orgs.data, slug],
   );
+  // Site-only staff (a keyworker whose group admin never added them as an org
+  // member) reach the workspace through /auth/me's facilityMemberships.
+  const siteMemberships = useMemo(
+    () => siteMembershipsFor(user, slug),
+    [user, slug],
+  );
   return {
     user,
     membership,
+    siteMemberships,
+    hasAccess: admin || !!membership || siteMemberships.length > 0,
     isPlatformAdmin: admin,
     canManage: admin || membership?.role === 'ADMIN',
     isResolved: admin || orgs.isSuccess || orgs.isError,

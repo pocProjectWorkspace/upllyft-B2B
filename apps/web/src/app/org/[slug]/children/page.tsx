@@ -1,6 +1,5 @@
 'use client';
 
-import { useQueries } from '@tanstack/react-query';
 import type { AffiliationStatus } from '@upllyft-b2b/types';
 import { Baby } from 'lucide-react';
 import Link from 'next/link';
@@ -12,12 +11,12 @@ import { NativeSelect } from '@/components/native-select';
 import { PageHeader } from '@/components/page-header';
 import { RosterTable, type RosterRow } from '@/components/roster/roster-table';
 import { ListSkeleton } from '@/components/skeletons';
+import { useOrgChildren } from '@/hooks/use-org-children';
 import {
   useOrgAccess,
   useOrgFacilities,
   useOrganization,
 } from '@/hooks/use-organizations';
-import { facilityKeys, getRoster } from '@/lib/api/facilities';
 import { pluralize } from '@/lib/format';
 
 type ConsentFilter = '' | 'locked' | 'observe' | 'screen';
@@ -41,26 +40,11 @@ function ChildrenPage() {
   );
   const [consent, setConsent] = useState<ConsentFilter>('');
 
-  const rosters = useQueries({
-    queries: facilities.data.map((f) => ({
-      queryKey: facilityKeys.roster(f.id),
-      queryFn: () => getRoster(f.id),
-    })),
-  });
-  const isLoading =
-    org.isPending || facilities.isPending || rosters.some((q) => q.isPending);
-  const failed = rosters.find((q) => q.isError);
-
+  const children = useOrgChildren(slug, facilities.data);
+  const isLoading = org.isPending || facilities.isPending || children.isLoading;
   const allRows: RosterRow[] = useMemo(
-    () =>
-      rosters.flatMap((q, i) =>
-        (q.data ?? []).map((r) => ({
-          ...r,
-          facilityId: facilities.data[i].id,
-          facilityName: facilities.data[i].name,
-        })),
-      ),
-    [rosters, facilities.data],
+    () => children.rows ?? [],
+    [children.rows],
   );
 
   const rows = useMemo(() => {
@@ -142,9 +126,9 @@ function ChildrenPage() {
       <RosterTable
         rows={rows}
         isLoading={isLoading}
-        isError={!!failed}
-        error={failed?.error}
-        onRetry={() => rosters.forEach((q) => q.refetch())}
+        isError={children.isError}
+        error={children.error}
+        onRetry={children.refetch}
         showFacility
         canManage={canManage}
         emptyTitle={

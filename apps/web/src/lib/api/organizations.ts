@@ -1,6 +1,7 @@
 import { apiClient } from '@upllyft-b2b/api-client';
 import type {
   InviteOrgMemberPayload,
+  OrgRosterRow,
   MyOrgMembership,
   Organization,
   OrgInvitation,
@@ -32,6 +33,7 @@ export const orgKeys = {
   stats: (slug: string) => ['org', slug, 'stats'] as const,
   setup: (slug: string) => ['org', slug, 'setup'] as const,
   members: (slug: string) => ['org', slug, 'members'] as const,
+  children: (slug: string) => ['org', slug, 'children'] as const,
   invitations: (slug: string) => ['org', slug, 'invitations'] as const,
 };
 
@@ -93,6 +95,24 @@ export async function uploadOrgAsset(
     {
       headers: { 'Content-Type': 'multipart/form-data' },
     },
+  );
+  return data;
+}
+
+// ── Children (organisation-wide roster) ─────────────────────────────
+
+/**
+ * Every child affiliated to any of the organisation's sites (platform PR #93).
+ * Same row shape as a facility roster plus `facilityId` / `facilityName`.
+ * `?facilityId=` narrows to one site.
+ */
+export async function getOrgChildren(
+  slug: string,
+  facilityId?: string,
+): Promise<OrgRosterRow[]> {
+  const { data } = await apiClient.get<OrgRosterRow[]>(
+    `/organizations/${slug}/children`,
+    { params: facilityId ? { facilityId } : undefined },
   );
   return data;
 }

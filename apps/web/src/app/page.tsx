@@ -5,13 +5,15 @@ import { isPlatformAdmin } from '@upllyft-b2b/types';
 import { ArrowRight, Building2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { OrgStatusBadge } from '@/components/status-badge';
 import { SignOutButton } from '@/components/sign-out-button';
 import { AuthCardSkeleton } from '@/components/skeletons';
 import { useMyOrganizations } from '@/hooks/use-organizations';
+import { reachableOrganisations } from '@/lib/access';
+import { humanize } from '@/lib/format';
 
 /**
  * The "my organisation" resolver. Asks `GET /organizations/my` and forwards:
@@ -27,14 +29,18 @@ export default function HomePage() {
   const orgs = useMyOrganizations({ enabled: isReady });
   const admin = isPlatformAdmin(user?.role);
 
+  // Org memberships plus site-only memberships from /auth/me (platform PR #93).
   // Members of an org that is still being set up are sent to its wizard by OrgProtect.
-  const active = (orgs.data ?? []).filter((m) => m.status === 'ACTIVE');
+  const active = useMemo(
+    () => reachableOrganisations(orgs.data, user),
+    [orgs.data, user],
+  );
 
   useEffect(() => {
     if (!isReady) return;
     if (admin) router.replace('/admin');
     else if (orgs.isSuccess && active.length === 1) {
-      router.replace(`/org/${active[0].organization.slug}`);
+      router.replace(`/org/${active[0].slug}`);
     }
   }, [isReady, admin, orgs.isSuccess, active, router]);
 
@@ -103,31 +109,30 @@ export default function HomePage() {
         </p>
         <ul className="space-y-2">
           {active.map((m) => (
-            <li key={m.organization.id}>
+            <li key={m.slug}>
               <Link
-                href={`/org/${m.organization.slug}`}
+                href={`/org/${m.slug}`}
                 className="flex items-center gap-3 bg-white rounded-xl border border-gray-100 p-4 hover:border-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 transition-colors"
               >
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-semibold shrink-0"
-                  style={{
-                    background: m.organization.primaryColor || '#0d9488',
-                  }}
+                  style={{ background: m.primaryColor || '#0d9488' }}
                 >
-                  {m.organization.name.charAt(0).toUpperCase()}
+                  {m.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 truncate">
-                    {m.organization.name}
-                  </p>
+                  <p className="font-medium text-gray-900 truncate">{m.name}</p>
                   <p className="text-xs text-gray-500">
-                    {m.role === 'ADMIN' ? 'Administrator' : 'Member'}
+                    {m.via === 'organisation'
+                      ? m.role === 'ADMIN'
+                        ? 'Administrator'
+                        : 'Member'
+                      : `Site staff · ${humanize(m.role)}`}
                   </p>
                 </div>
-                {m.organization.status &&
-                  m.organization.status !== 'ACTIVE' && (
-                    <OrgStatusBadge status={m.organization.status} />
-                  )}
+                {m.status && m.status !== 'ACTIVE' && (
+                  <OrgStatusBadge status={m.status} />
+                )}
                 <ArrowRight
                   className="w-4 h-4 text-gray-400"
                   aria-hidden="true"
