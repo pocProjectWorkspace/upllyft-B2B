@@ -32,7 +32,7 @@ export interface DataTableProps<T> {
   onRetry?: () => void;
   /** Rendered inside the card when there are no rows (after filtering). */
   empty: ReactNode;
-  /** Client-side page size; the parent's org endpoints return whole lists. */
+  /** Client-side page size; the platform's org endpoints return whole lists. */
   pageSize?: number;
   /** Optional row click (also makes rows keyboard-focusable). */
   onRowClick?: (row: T) => void;
@@ -40,7 +40,7 @@ export interface DataTableProps<T> {
 }
 
 /**
- * The list recipe from the parent's clinic/admin pages: white rounded card, shared
+ * The list recipe from the platform's clinic/admin pages: white rounded card, shared
  * Table primitives, skeleton while loading, inline error with retry, empty slot, and
  * the "Previous · Page x of y · Next" footer.
  */

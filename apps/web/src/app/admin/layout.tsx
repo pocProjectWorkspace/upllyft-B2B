@@ -17,7 +17,7 @@ const items = [
 
 /**
  * Platform console for Upllyft staff (ADMIN / SUPERADMIN). Same fixed w-60
- * sidebar recipe as the parent's /admin, limited to what this app manages:
+ * sidebar recipe as the platform's /admin, limited to what this app manages:
  * reviewing and onboarding organisations.
  */
 export default function AdminLayout({ children }: { children: ReactNode }) {
