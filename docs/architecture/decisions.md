@@ -132,6 +132,12 @@ Dates are absolute. "Parent" means the source repository described in D-001.
 
 **Why.** `FacilitiesService.create` in the parent API rejects `type === 'CLINIC'` because clinics are onboarded through its legacy clinic path with regulatory verification (A §7). Showing the option with the reason is clearer than hiding it or letting the API error surface.
 
+## D-020 — Vite pinned to v6 for Node 20.11 (2026-12-24)
+
+**Decision.** Root `package.json` has `pnpm.overrides.vite = "^6.3.5"` and the Vitest config is `vitest.config.mts`.
+
+**Why.** Vitest 3 pulls vite 7 by default, which is ESM-only and requires Node 20.19 or newer. The toolchain is pinned to Node 20.11.0 to match the platform (D-009), and CI failed with `ERR_REQUIRE_ESM`. Vite 6 is a supported Vitest 3 peer and runs on Node 20.11. Remove the override when the platform moves its Node pin.
+
 ---
 
 ## Blocked / environment
