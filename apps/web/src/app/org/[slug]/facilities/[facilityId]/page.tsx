@@ -12,7 +12,15 @@ import {
   TabsTrigger,
   useToast,
 } from '@upllyft-b2b/ui';
-import { ArrowLeft, DoorOpen, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  DoorOpen,
+  Pencil,
+  Plus,
+  Stethoscope,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
@@ -109,12 +117,23 @@ function FacilityDetailPage() {
           </span>
         }
         actions={
-          canManage && (
-            <Button variant="outline" onClick={() => setEditing(true)}>
-              <Pencil className="w-4 h-4 mr-1.5" aria-hidden="true" />
-              Edit site
-            </Button>
-          )
+          <>
+            {f.type === 'CLINIC' && (
+              <Link
+                href={`/org/${slug}/clinic/${facilityId}`}
+                className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 px-4 py-2 text-sm font-medium text-white shadow-md hover:from-teal-600 hover:to-teal-700 hover:shadow-lg transition-all"
+              >
+                <Stethoscope className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                Open clinic workspace
+              </Link>
+            )}
+            {canManage && (
+              <Button variant="outline" onClick={() => setEditing(true)}>
+                <Pencil className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                Edit site
+              </Button>
+            )}
+          </>
         }
       />
 

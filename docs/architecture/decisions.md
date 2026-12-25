@@ -159,6 +159,16 @@ Dates are absolute. "Parent" means the source repository described in D-001.
 
 **Diff hygiene.** The platform repo's touched files are not Prettier-formatted and its CI does not enforce it, so the PR keeps the files' existing formatting and limits itself to the intended hunks (+272/−69 across 14 files plus three new specs).
 
+## D-023 — Clinic portal ported as a per-facility workspace (2026-12-25)
+
+**Decision.** The platform's `/clinic` section is ported into this app at `/org/[slug]/clinic/[facilityId]/...`, one workspace per CLINIC facility, entered from the facility page ("Open clinic workspace"). The layout reproduces the platform's clinic sidebar (Dashboard, Patients, Therapists, Today's Board, Outcomes, Messages, Revenue, Settings) with sections not yet ported marked "Soon"; Patients is the first section ported, screen for screen (list with intake-queue cards, walk-in dialog, assign dialog, detail with Demographics / Case & IEP / Outcomes / Screening tabs and the consent panel).
+
+**Why.** The platform clinic portal is role-and-token based: `@Roles(ADMIN, THERAPIST)` and `resolveClinicScope()` pin a user to the single clinic on their JWT. An organisation here may run several clinics and its admins hold any platform role, so the facility must be explicit in the URL and in every request (`?facilityId=`). The platform change that honours it is PR #94 (open, unmerged, same policy as D-022); until it is deployed the screens degrade to the API's error states rather than silently showing another clinic's data.
+
+**Access (client side, `useClinicAccess`).** Open the workspace: org access (`OrgProtect`'s `hasAccess`) and the facility belongs to the org. Admin actions (New Patient, Assign, status): org ADMIN, platform staff, or facility OWNER/ADMIN. The API enforces every call independently. The DocuSign consent endpoints stay platform-role gated, so the send button is shown only to platform `ADMIN`/`THERAPIST` accounts.
+
+**Left as on the platform.** No `ieps` in the detail payload today (the Case & IEP tab shows the goal count and sessions, and goals when the API adds them); Messages is disabled on the platform too; the dashboard derives its tiles from list totals because the platform has no dashboard endpoint. `recharts` is loaded through `next/dynamic` so it stays out of the first-load bundle.
+
 ---
 
 ## Blocked / environment

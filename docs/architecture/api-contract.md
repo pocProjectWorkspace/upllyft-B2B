@@ -99,9 +99,28 @@ Auth column: **Jwt** = bearer token required; **public** = none; **ADMIN** = `@R
 
 The app runs against an API with or without this PR: the roster hook detects the 404 and fans out, `facilityMemberships` is optional on `User`, and clinic creation simply surfaces the API's rejection message on older deployments.
 
+## Clinic workspace (`apps/web/src/lib/api/clinic-patients.ts`)
+
+Ported from the platform's `/clinic` section. Every call passes `?facilityId=` (the clinic in the URL, `/org/[slug]/clinic/[facilityId]`); list status filters are sent as `status[]`.
+
+| Method | Path | Auth (platform PR #94) | Used by |
+|---|---|---|---|
+| GET | `/admin/patients` (`search, status[], therapistId, page, limit`) → `{ data: PatientListItem[], meta }` | platform admin, ACTIVE facility member, or ACTIVE org ADMIN; 404 otherwise | patients list, dashboard tiles (`limit=1`) |
+| GET | `/admin/patients/therapists` → `TherapistOption[]` (`assignable`, `unassignableReason`) | same | assign dialog, therapist filter |
+| GET | `/admin/patients/:childId` → `PatientDetail` (demographics, health, parent, cases with sessions and optional `ieps`, assessments) | same; **403** until the guardian grants ASSESSMENT consent (walk-ins) | patient detail |
+| PATCH | `/admin/patients/:childId` `{ status }` | write seat (platform admin, org ADMIN, facility OWNER/ADMIN/CLINICAL_LEAD/THERAPIST) | status dropdown |
+| POST | `/admin/patients/:childId/assign` `{ therapistId }` → `{ caseId, caseNumber?, action: case_created \| therapist_added, warning? }` | write seat | assign dialog (creates the case `CM-YYYYMMDD-XXXX`, child → ACTIVE) |
+| POST | `/admin/patients` (walk-in) → `WalkinPatientResult` (`claimSent`) | write seat | New Patient dialog |
+| GET | `/admin/outcomes/patient/:childId` → `PatientOutcomeDetail` | as list | Outcomes tab |
+| GET | `/consent/patient/:parentUserId` → `ConsentForm[]`; POST `/consent/send` | platform `ADMIN`/`THERAPIST` roles only, unscoped (DocuSign) | consent panel on the detail page (send button hidden for other roles; 403 shown as a note) |
+
+Without PR #94 the API ignores `facilityId` and scopes to the caller's JWT clinic, and only platform `ADMIN`/`THERAPIST` pass; org admins without a clinic token get 403, which the screens show as an error state.
+
 ## Gaps this app would benefit from (platform backlog)
 
 - ~~An org-wide roster endpoint~~ — PR #93.
 - `GET /organizations/:slug/members/:id` (the parent resolves one member from the whole list).
 - ~~A facility-aware token or switcher~~ — PR #93 exposes memberships on `/auth/me`; the token itself is unchanged by design.
 - ~~Clinic creation through `POST /facilities`~~ — PR #93 (org admins and platform staff).
+- ~~Facility-scoped clinic patients/outcomes~~ — PR #94 (`?facilityId=` on `/admin/patients*` and `/admin/outcomes*`).
+- Facility-scoped `/consent/*` (today role-gated to platform ADMIN/THERAPIST and unscoped) and `/admin/therapists*`, `/admin/tracking*`, `/admin/reports*` for the remaining clinic sections.
