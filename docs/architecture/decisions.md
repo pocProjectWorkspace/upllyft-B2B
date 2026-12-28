@@ -169,6 +169,18 @@ Dates are absolute. "Parent" means the source repository described in D-001.
 
 **Left as on the platform.** No `ieps` in the detail payload today (the Case & IEP tab shows the goal count and sessions, and goals when the API adds them); Messages is disabled on the platform too; the dashboard derives its tiles from list totals because the platform has no dashboard endpoint. `recharts` is loaded through `next/dynamic` so it stays out of the first-load bundle.
 
+## D-024 — Therapists section ported; two departures from the platform page (2026-12-28)
+
+**Decision.** `/org/[slug]/clinic/[facilityId]/therapists` ports the platform's directory (card grid, search, Specialty / Availability / Credential filters, Add Therapist), the detail page (header, performance tiles, Caseload / Schedule / Session Types / Credentials tabs, Edit Schedule and Edit Session Types dialogs, credential documents) and the consolidated schedule (Day / Week / List). Platform PR #95 (stacked on #94) adds `?facilityId=` to the therapist endpoints.
+
+**Departures, both deliberate.**
+1. **Verify Licence form.** The platform API has `PATCH /admin/therapists/:id/credentials` but its detail page has no control for it, so a clinic admin on the platform cannot make a therapist assignable without a platform admin. The Credentials tab here has a small licence number / expiry / status form for `canManageClinic`. It is the gate behind "Assign & Create Case".
+2. **Edit Schedule sends the User id.** The platform page passed the profile id to a route that resolves the User id (`resolveTherapistProfile`), so its dialog 404s. Both ids are in `TherapistDetail`; the dialog here takes `userId`.
+
+**Kept as on the platform.** Credential *documents* (`/admin/therapists/:id/credentials`) stay platform-ADMIN only and unscoped, so the Documents section is read-only for everyone else, with a note; delete now asks for confirmation (`ConfirmDialog`) instead of deleting on click. Booking rows link to the hub. New session types default to AED when the facility has an emirate, otherwise INR (the platform reads a deployment-wide region; the facility's emirate is the only locale signal here).
+
+**Platform fix carried in PR #95.** The consolidated schedule padded every active therapist on the platform as an empty column; it is now facility-scoped like the bookings.
+
 ---
 
 ## Blocked / environment
