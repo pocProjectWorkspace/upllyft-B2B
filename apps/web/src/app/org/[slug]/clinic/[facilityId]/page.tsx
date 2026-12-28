@@ -105,8 +105,8 @@ export default function ClinicDashboardPage() {
           </Link>
         </div>
         <p className="mt-4 text-xs text-gray-400">
-          Therapists, Today’s Board, Outcomes, Revenue and Settings are being
-          ported next and show as “Soon” in the sidebar.
+          Today’s Board, Outcomes, Revenue and Settings are being ported next
+          and show as “Soon” in the sidebar.
         </p>
       </div>
     </div>

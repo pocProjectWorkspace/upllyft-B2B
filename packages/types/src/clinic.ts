@@ -283,3 +283,226 @@ export interface SendConsentPayload {
   parentName: string;
   parentEmail: string;
 }
+
+// ── Therapists (platform `/admin/therapists*` and `/admin/clinic/therapists*`) ──
+
+export type CredentialStatus = 'PENDING' | 'VERIFIED' | 'EXPIRED';
+export const CREDENTIAL_STATUSES: readonly CredentialStatus[] = [
+  'PENDING',
+  'VERIFIED',
+  'EXPIRED',
+];
+export type AvailabilityStatus = 'available' | 'busy' | 'off';
+
+export interface AvailabilitySlot {
+  /** 0 = Sunday … 6 = Saturday. */
+  dayOfWeek: number;
+  /** "HH:mm". */
+  startTime: string;
+  endTime: string;
+}
+
+/** One card of `GET /admin/therapists`. */
+export interface TherapistListItem {
+  /** TherapistProfile id (the directory and detail key). */
+  id: string;
+  /** User id (what the `/admin/clinic/therapists/:therapistId/*` routes take). */
+  userId: string;
+  name: string | null;
+  email: string;
+  avatar: string | null;
+  phone: string | null;
+  bio: string | null;
+  title: string | null;
+  specializations: string[];
+  credentials: string[];
+  yearsExperience: number | null;
+  languages: string[];
+  overallRating: number;
+  totalSessions: number;
+  acceptingBookings: boolean;
+  credentialStatus: CredentialStatus;
+  licenceNumber: string | null;
+  licenceExpiry: string | null;
+  activeCaseCount: number;
+  todayAppointments: number;
+  availabilityStatus: AvailabilityStatus;
+  joinedAt: string;
+}
+
+export interface ListTherapistsParams {
+  search?: string;
+  specialty?: string;
+  availability?: AvailabilityStatus;
+  credentialStatus?: CredentialStatus;
+}
+
+export interface TherapistCaseloadEntry {
+  caseId: string;
+  caseNumber: string;
+  status: string;
+  diagnosis: string | null;
+  openedAt: string;
+  patient: {
+    id: string;
+    name: string;
+    nickname: string | null;
+    dateOfBirth: string;
+    clinicStatus: ClinicStatus;
+  };
+  lastSession: { scheduledAt: string; attendanceStatus: string } | null;
+}
+
+/** `GET /admin/therapists/:id`. */
+export interface TherapistDetail {
+  id: string;
+  userId: string;
+  name: string | null;
+  email: string;
+  avatar: string | null;
+  phone: string | null;
+  bio: string | null;
+  title: string | null;
+  specializations: string[];
+  credentials: string[];
+  yearsExperience: number | null;
+  languages: string[];
+  defaultTimezone: string;
+  overallRating: number;
+  totalSessions: number;
+  totalRatings: number;
+  acceptingBookings: boolean;
+  credentialStatus: CredentialStatus;
+  licenceNumber: string | null;
+  licenceExpiry: string | null;
+  joinedAt: string;
+  availability: AvailabilitySlot[];
+  caseload: TherapistCaseloadEntry[];
+  performance: {
+    sessionsThisMonth: number;
+    avgSessionsPerWeek: number;
+    activeCases: number;
+  };
+}
+
+export interface ScheduleAppointment {
+  id: string;
+  startDateTime: string;
+  endDateTime: string;
+  status: string;
+  patient: { id: string; name: string | null; avatar: string | null } | null;
+  sessionType: string | null;
+  timezone: string;
+}
+
+export interface ScheduleTherapist {
+  id: string;
+  userId: string;
+  name: string;
+  avatar: string | null;
+  appointments: ScheduleAppointment[];
+}
+
+/** `GET /admin/therapists/schedule`. */
+export interface ConsolidatedSchedule {
+  date: string;
+  therapists: ScheduleTherapist[];
+}
+
+export interface ScheduleParams {
+  date?: string;
+  startDate?: string;
+  endDate?: string;
+  therapistId?: string;
+}
+
+export interface UpdateCredentialsPayload {
+  licenceNumber?: string;
+  licenceExpiry?: string;
+  credentialStatus?: CredentialStatus;
+}
+
+export interface CreateTherapistPayload {
+  name: string;
+  email: string;
+  title?: string;
+  phone?: string;
+  specializations?: string[];
+}
+
+/** `POST /admin/clinic/therapists`: `invited` is false when an existing account was attached. */
+export interface CreateTherapistResult {
+  id: string;
+  profileId: string;
+  name: string | null;
+  email: string;
+  phone: string | null;
+  specializations: string[];
+  title: string | null;
+  clinicId: string;
+  invited: boolean;
+}
+
+export interface SessionPricing {
+  id: string;
+  therapistId: string;
+  sessionTypeId: string;
+  price: number;
+  currency: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SessionType {
+  id: string;
+  name: string;
+  description: string | null;
+  duration: number;
+  defaultPrice: number;
+  currency: string;
+  therapistId: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  sessionPricing?: SessionPricing[];
+}
+
+export interface CreateSessionTypePayload {
+  name: string;
+  description?: string;
+  duration: number;
+  defaultPrice: number;
+  currency?: string;
+}
+
+export interface UpdateSessionTypePayload {
+  name?: string;
+  description?: string;
+  duration?: number;
+  defaultPrice?: number;
+  isActive?: boolean;
+}
+
+export interface UpsertSessionPricingPayload {
+  sessionTypeId: string;
+  basePrice: number;
+  currency?: string;
+}
+
+/** Uploaded compliance document (`/admin/therapists/:id/credentials`, platform staff only). */
+export interface TherapistCredential {
+  id: string;
+  therapistId: string;
+  label: string;
+  docType: string;
+  fileName: string;
+  mimeType: string;
+  fileUrl: string;
+  expiresAt: string | null;
+  uploadedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  verified: boolean;
+  verifiedBy: string | null;
+}

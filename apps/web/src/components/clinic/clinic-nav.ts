@@ -35,7 +35,6 @@ export function clinicNavItems(
       href: `${base}/therapists`,
       icon: Stethoscope,
       adminOnly: true,
-      disabled: true,
     },
     {
       label: "Today's Board",

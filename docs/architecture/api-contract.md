@@ -116,6 +116,24 @@ Ported from the platform's `/clinic` section. Every call passes `?facilityId=` (
 
 Without PR #94 the API ignores `facilityId` and scopes to the caller's JWT clinic, and only platform `ADMIN`/`THERAPIST` pass; org admins without a clinic token get 403, which the screens show as an error state.
 
+## Clinic therapists (`apps/web/src/lib/api/clinic-therapists.ts`)
+
+Ported from the platform's `/clinic/therapists`. Two id spaces, as on the platform: directory, detail, schedule and licence routes take the **TherapistProfile id**; the `/admin/clinic/therapists/:id/*` management routes take the **User id** (`TherapistDetail.userId`). Every call passes `?facilityId=` (platform PR #95, stacked on #94).
+
+| Method | Path | Auth (platform PR #95) | Used by |
+|---|---|---|---|
+| GET | `/admin/therapists` (`search, specialty, availability, credentialStatus`) -> `TherapistListItem[]` | platform admin, ACTIVE facility member, or ACTIVE org ADMIN; 404 otherwise | directory cards, specialty options |
+| GET | `/admin/therapists/schedule` (`date` or `startDate,endDate`) -> `ConsolidatedSchedule` | same | consolidated schedule (Day / Week / List) |
+| GET | `/admin/therapists/:id` -> `TherapistDetail` (availability, caseload, performance) | same; 404 outside the facility | therapist detail |
+| GET | `/admin/therapists/:id/schedule` (`startDate,endDate`) -> `ScheduleAppointment[]` | same | Schedule tab (week) |
+| PATCH | `/admin/therapists/:id/credentials` `{ licenceNumber?, licenceExpiry?, credentialStatus? }` | write seat | Verify Licence form (Credentials tab) |
+| POST | `/admin/clinic/therapists` `{ name, email, title?, phone?, specializations? }` -> `CreateTherapistResult` (`invited`) | write seat; the clinic is the facility (`Clinic.id === Facility.id`) | Add Therapist dialog |
+| PATCH | `/admin/clinic/therapists/:userId/schedule` `{ availability[] }` | write seat | Edit Schedule dialog (replaces the whole set) |
+| GET/POST/PATCH/DELETE | `/admin/clinic/therapists/:userId/session-types[/:id]`, POST `.../pricing` | write seat (GET: any member) | Session Types tab and dialog (saved as a diff) |
+| GET/POST/DELETE | `/admin/therapists/:id/credentials[/:credId]`, GET `.../download` | platform `ADMIN` (`MODERATOR` may read), **unscoped** | Documents section, shown read-only to everyone else |
+
+Booking rows link to the hub (`APP_URLS.main` + `/booking/bookings/:id`); this app has no booking screens.
+
 ## Gaps this app would benefit from (platform backlog)
 
 - ~~An org-wide roster endpoint~~ — PR #93.
@@ -123,4 +141,6 @@ Without PR #94 the API ignores `facilityId` and scopes to the caller's JWT clini
 - ~~A facility-aware token or switcher~~ — PR #93 exposes memberships on `/auth/me`; the token itself is unchanged by design.
 - ~~Clinic creation through `POST /facilities`~~ — PR #93 (org admins and platform staff).
 - ~~Facility-scoped clinic patients/outcomes~~ — PR #94 (`?facilityId=` on `/admin/patients*` and `/admin/outcomes*`).
-- Facility-scoped `/consent/*` (today role-gated to platform ADMIN/THERAPIST and unscoped) and `/admin/therapists*`, `/admin/tracking*`, `/admin/reports*` for the remaining clinic sections.
+- ~~Facility-scoped clinic therapists~~ — PR #95 (`?facilityId=` on `/admin/therapists*` and `/admin/clinic/therapists*`; also fixes the consolidated schedule listing every therapist on the platform).
+- Facility-scoped credential documents (`/admin/therapists/:id/credentials`, today platform ADMIN only and unscoped).
+- Facility-scoped `/consent/*` (today role-gated to platform ADMIN/THERAPIST and unscoped) and `/admin/tracking*`, `/admin/reports*`, `/admin/outcomes` summaries for the remaining clinic sections.
